@@ -1,0 +1,23 @@
+version: '3.8'
+
+services:
+  agent-swarm:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: infinitepay-agent-swarm
+    ports:
+      - "8000:8000"
+    env_file:
+      - ../.env
+    environment:
+      - DEBUG=true
+      - ENVIRONMENT=docker
+    volumes:
+      - ../data/vectordb:/app/data/vectordb
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
